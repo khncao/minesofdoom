@@ -1570,6 +1570,26 @@ and the
 
 ## 7. Release log
 
+### 1.0.28 (vc 28) — 2026-10-06
+- **Android**: `./gradlew bundleRelease` (BUILD SUCCESSFUL, ~11m; 622 tasks
+  up-to-date from the verification build), `play upload` → vc 28
+  (sha256 `61e66dd8…`), `play release --track=internal --upload=28`
+  (release "1.0.28", completed — live on the internal test link), and
+  **staged** on production (`play release --track=production --upload=28`,
+  not submitted for review — the console submission is the last step).
+  Build-quality release, no gameplay changes: R8 `-optimize`
+  (`proguard-android-optimize.txt`) +
+  `android.r8.optimizedResourceShrinking=true` (commit `f63d031`, see the
+  "R8 optimization is not enabled" gotcha) — AAB 72.4M → 34.6M. The two
+  remaining Play issues (deprecated edge-to-edge window APIs, Fresco
+  `BitmapFactory` advisory) are third-party code — they ride along until
+  the next Expo SDK upgrade clears them (AGENTS.md).
+  **Before submitting production in the console**: smoke-test vc 28 on a
+  real device via the internal test link (startup, a full game session,
+  a rewarded interstitial — the kid-safety guardrails in §1 must hold).
+  The staged en-US listing (1.0.27 quest-log bullet) rides the same
+  submission.
+
 ### 1.0.27 (vc 27) — 2026-10-05
 - **Web**: pushed to `main` (`9f50a5b`), exported + deployed to Cloudflare
   Pages (`pnpm run deploy`); production
