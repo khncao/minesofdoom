@@ -4,6 +4,8 @@ Legend: [ ] not started, [o] in progress, [-] blocked [x] completed
 
 Only work on continuous tasks after other tasks are completed
 
+- [ ] 1.0.28 release — first build with R8 OPTIMIZATION (proguard-android-optimize.txt + android.r8.optimizedResourceShrinking=true, owned by plugins/withAndroidReleaseHygiene; verified config builds, unit tests green 2026-07-21). Bump version, build the AAB (vc 28), smoke-test on device (full R8 optimization has never run in this project — AGENTS.md gotchas), upload + stage. Expect the two third-party Play advisories (edge-to-edge deprecated Window color APIs from RN/material; Fresco BitmapFactory) to persist — re-check at the next Expo SDK upgrade
+- [x] Add the quest-log line (daily quests + weekly contract) to the Play en-US listing — 2026-10-05, staged alongside the 1.0.27 production release so listing + build go out in the same review submission (the 2026-10-05 refresh listed only production-live features; the quest log is the 1.0.27 headline)
 - [x] Move resources (minerals, gems, etc.) to same bar as depth
 - [x] Add notes showing rewards for daily/weekly tasks
 - [x] Instead of "?" replace with the input field with "?" placeholder text

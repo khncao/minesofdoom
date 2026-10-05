@@ -72,9 +72,12 @@ const KEYS_RELEASE_CONFIG = [
 
 // Patch 2 — the whole `buildTypes { }` block, replaced wholesale so both
 // buildTypes sign with the upload key when ../keystore.properties is present. The
-// shrink/minify/proguard/crunch lines are the SDK 57 template defaults kept
-// verbatim (they are NOT part of the patch but are needed to reproduce the
-// committed block exactly).
+// shrink/minify/crunch lines are the SDK 57 template defaults kept verbatim (they
+// are NOT part of the patch but are needed to reproduce the committed block
+// exactly). The proguardFiles line is the OPTIMIZE SDK default — kept in sync
+// with plugins/withAndroidReleaseHygiene.js (which swaps it in when a pristine
+// template still points at the non-optimize file; that transform must be a
+// no-op on this template or the fixed-point tests in its spec fail).
 const BUILDTYPES_BLOCK = [
   "    buildTypes {",
   "        debug {",
@@ -97,7 +100,10 @@ const BUILDTYPES_BLOCK = [
   "            def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'",
   "            shrinkResources enableShrinkResources.toBoolean()",
   "            minifyEnabled enableMinifyInReleaseBuilds",
-  '            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"',
+  "            // R8 optimization (plugins/withAndroidReleaseHygiene.js — Play",
+  "            // \"R8 optimization\" issue): the -optimize SDK default; the plain",
+  "            // proguard-android.txt carries -dontoptimize and was dropped in AGP 9.",
+  '            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"',
   "            def enablePngCrunchInRelease = findProperty('android.enablePngCrunchInReleaseBuilds') ?: 'true'",
   "            crunchPngs enablePngCrunchInRelease.toBoolean()",
   // Bundle-size block, kept in sync with plugins/withAndroidBundleSize.js

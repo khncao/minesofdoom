@@ -335,7 +335,7 @@ moduleNameMapper, and Metro resolves it through `app.config.ts`'s
   `plugins/__test__/withDebugSigning.test.js`.
 - **Generated `android/` is NOT editable by hand — patch it with a config
   plugin.** `expo prebuild` regenerates the whole directory, so any manual
-  edit silently comes back. There are now **three** plugins doing this, all
+  edit silently comes back. There are now **four** plugins doing this, all
   idempotent and all re-applied on every prebuild:
   1. `./plugins/withDebugSigning` — the two `build.gradle` patches above.
   2. `./plugins/withAdMobAds` — injects the AdMob App ID meta-data and strips
@@ -344,9 +344,20 @@ moduleNameMapper, and Metro resolves it through `app.config.ts`'s
   3. `./plugins/withAndroidReleaseHygiene` — turns R8 minify + resource
      shrinking ON (`android.enableMinifyInReleaseBuilds` /
      `…ShrinkResources…` in `gradle.properties`; Play reported 1%
-     obfuscation while they were off) and drops the deprecated
-     `android:statusBarColor` / `android:navigationBarColor` items from
-     `AppTheme` (Play: "deprecated APIs or parameters for edge-to-edge").
+     obfuscation while they were off), enables R8 OPTIMIZATION (release
+     `proguardFiles` → `proguard-android-optimize.txt` — the template's
+     `proguard-android.txt` carries `-dontoptimize` — plus
+     `android.r8.optimizedResourceShrinking=true`, the AGP 8.12 gate for
+     optimized resource shrinking; Play's "R8 optimization" issue, raised
+     on 1.0.27), and drops the deprecated `android:statusBarColor` /
+     `android:navigationBarColor` items from `AppTheme` (Play: "deprecated
+     APIs or parameters for edge-to-edge"). `withDebugSigning`'s
+     buildTypes template mirrors the optimize proguard line — keep the two
+     in sync (fixed-point unit tests in
+     `plugins/__test__/withAndroidReleaseHygiene.test.js`).
+  4. `./plugins/withAndroidBundleSize` — release AAB size pass: real-device
+     ABIs only + `debugSymbolLevel 'none'` on release + the
+     `stripEmulatorAbisRelease` task (see the plugin header).
   Two traps that cost real time while writing #3, both of which fail
   **silently** (no error, the value just reappears):
   - `withDangerousMod` runs **before** Expo finishes writing the generated
@@ -395,6 +406,45 @@ moduleNameMapper, and Metro resolves it through `app.config.ts`'s
   wiped the old `android/keystore/` during the SDK 57 upgrade). If the keystore
   is ever lost, re-download it from Play Console → App integrity → App signing
   (see `docs/store-integration.md` §2.5).
+- **R8 optimization is ON in release (2026-07-21) — first release with R8's
+  code optimizations (1.0.28+).** Play's "Improve your app's memory and
+  performance with R8 optimization" (raised on 1.0.27) had two bullets, each
+  its own switch: the release `proguardFiles` must point at
+  `proguard-android-optimize.txt` (the template default, `proguard-android.txt`,
+  starts with `-dontoptimize` — minify+shrink were running, optimization was
+  off) and `android.r8.optimizedResourceShrinking=true` (the AGP 8.12 gate for
+  the "optimized" shrinking mode, which integrates resource shrinking into
+  R8's code reference graph). The report's third bullet ("upgrade AGP to
+  9.0") is only the alternative: AGP 9 makes both the default and drops
+  `proguard-android.txt` entirely — not needed while the flag is set. Both
+  switches live in `plugins/withAndroidReleaseHygiene.js` (plugin list
+  above). Full optimization has never run in this project, so smoke-test a
+  1.0.28+ release build on device before upload — an over-aggressive R8 pass
+  would surface as runtime crashes, not build failures.
+- **Two Play advisories are third-party code — don't chase them in-repo
+  (2026-07-21, raised on 1.0.27).** Both are non-blocking "user experience"
+  health issues whose flagged call sites are inside libraries we don't own
+  source for; R8 cannot strip them (JSI codegen keeps RN's module methods,
+  and rnscreens registers the dialog class):
+  1. **"Deprecated APIs or parameters for edge-to-edge"**
+     (`Window.getStatusBarColor` / `setStatusBarColor` /
+     `setNavigationBarColor`, deprecated in Android 15): RN 0.86.3's
+     `WindowUtil.enableEdgeToEdge` (runs at every app start — the setters
+     are no-ops on Android 15+, where they are deprecated; RN keeps them for
+     older devices), plus RN's `StatusBarModule` and material 1.13.0's
+     `BottomSheetDialog.onCreate` (pulled in by expo-router /
+     react-native-screens). Both library paths are DEAD in this app:
+     `expo-status-bar` is a separate native module that never calls RN's
+     `StatusBar`, and the app opens no bottom-sheet screens (plain RN `Modal`
+     only) — Play's check is static (call site present in the DEX), not
+     runtime. Re-check on the next Expo SDK upgrade; the advisory clears
+     itself if RN/material drop the calls.
+  2. **"BitmapFactory without downsampling"** (`f6.b.c`): resolves via the
+     1.0.27 `mapping.txt` to Fresco's
+     `com.facebook.imagepipeline.platform.DefaultDecoder.decodeFromStream`
+     — RN's image-pipeline decode path. App code contains no `BitmapFactory`
+     calls (only RN `<Image>`/Fresco, which downsamples by requested size for
+     sized images). Advisory only.
 
 ## Guardrails (non-negotiable)
 

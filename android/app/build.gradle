@@ -151,7 +151,10 @@ android {
             def enableShrinkResources = findProperty('android.enableShrinkResourcesInReleaseBuilds') ?: 'false'
             shrinkResources enableShrinkResources.toBoolean()
             minifyEnabled enableMinifyInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            // R8 optimization (plugins/withAndroidReleaseHygiene.js — Play
+            // "R8 optimization" issue): the -optimize SDK default; the plain
+            // proguard-android.txt carries -dontoptimize and was dropped in AGP 9.
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
             def enablePngCrunchInRelease = findProperty('android.enablePngCrunchInReleaseBuilds') ?: 'true'
             crunchPngs enablePngCrunchInRelease.toBoolean()
             // Added by plugins/withAndroidBundleSize.js — release bundle
