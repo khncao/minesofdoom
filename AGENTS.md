@@ -416,7 +416,18 @@ moduleNameMapper, and Metro resolves it through `app.config.ts`'s
   the "optimized" shrinking mode, which integrates resource shrinking into
   R8's code reference graph). The report's third bullet ("upgrade AGP to
   9.0") is only the alternative: AGP 9 makes both the default and drops
-  `proguard-android.txt` entirely — not needed while the flag is set. Both
+  `proguard-android.txt` entirely — not needed while the flag is set. It is
+  also the **last Play bullet left after 1.0.28** (the other two cleared;
+  re-checked 2026-10-06). **Do not manually override AGP to 9.x on RN
+  0.86.3**: the AGP version is pinned in RN's own version catalog
+  (`react-native/gradle/libs.versions.toml`, agp = 8.12.0 — Expo's
+  `useExpoVersionCatalog()` seeds the build catalog from it), and AGP 9.0
+  (Jan 2026) also migrates Kotlin to built-in support (standalone
+  `org.jetbrains.kotlin.android` + KGP 2.1.20 is the RN 0.86/Expo 57
+  template shape) — an untested combination that risks the production
+  build for zero extra optimization (the actual R8 gains are already in).
+  Latest RN already ships AGP 9.2.1, so this bullet clears itself at the
+  next Expo SDK upgrade (see docs/todo.md). Both
   switches live in `plugins/withAndroidReleaseHygiene.js` (plugin list
   above). Full optimization has never run in this project, so smoke-test a
   1.0.28+ release build on device before upload — an over-aggressive R8 pass
