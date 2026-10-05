@@ -44,13 +44,13 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   // the rewarded INTERSTITIAL format only serves skippable ads, which is
   // what Google's own guidance points at. Privacy policy v2.7 matches.
   // **MUST be verified on device before production.**
-  version: "1.0.27",
+  version: "1.0.28",
   android: {
     // NO ad-id permissions: the AdMob (GMA) AAR declares
     // com.google.android.gms.permission.AD_ID (+ ACCESS_ADSERVICES_*), and
     // ./plugins/withAdMobAds below strips them from the merged manifest
     // (kid-safe posture — children must not be sent the advertising ID).
-    versionCode: 27,
+    versionCode: 28,
     adaptiveIcon: {
       foregroundImage: pickaxePng,
       backgroundColor: "#ffffff",
