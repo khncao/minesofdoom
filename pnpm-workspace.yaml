@@ -1,0 +1,5 @@
+# pnpm 11: postinstall/build scripts must be opted in explicitly.
+# wrangler needs these (local dev server + bundling) for `pnpm run deploy`.
+allowBuilds:
+  esbuild: true
+  workerd: true

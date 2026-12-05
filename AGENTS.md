@@ -311,6 +311,12 @@ moduleNameMapper, and Metro resolves it through `app.config.ts`'s
   don't switch back to pnpm's default isolated layout. `@types/node` is a
   direct devDependency on purpose: `tsconfig.json` `types: ["jest", "node"]`
   needs it resolvable from the root (it used to be transitive-only under npm).
+  Same rule, hit again under pnpm 11: its hoisted linker only puts DIRECT
+  dependencies at the top level, so `expo-modules-core` (imported by the local
+  `modules/admob-ads` JS face — and bundled into the web export) and `wrangler`
+  (the `pnpm run deploy` script) are direct devDependencies, and
+  `pnpm-workspace.yaml` approves their `esbuild`/`workerd` postinstall builds
+  (pnpm 11 blocks all dependency build scripts unless opted in).
 - `public/` is also the web deploy source (`public/.nojekyll` is a now-useless leftover from the abandoned GitHub Pages era —
   GitHub Pages is no longer used; web is served by Cloudflare Pages, and `wrangler pages deploy dist` copies from dist).
   Don't treat `public/` as deletable.

@@ -56,7 +56,7 @@ describe("withAndroidBundleSize.modifyBuildGradle", () => {
   test("adds the ndk size block inside the RELEASE buildType only", () => {
     const out = modifyBuildGradle(PRISTINE);
     const release = blockOf(out, "buildTypes {").match(
-      /release \{[\s\S]*?\n        \}/,
+      /release \{[\s\S]*?\n {8}\}/,
     );
     expect(release).not.toBeNull();
     expect(release[0]).toContain("abiFilters 'arm64-v8a', 'armeabi-v7a'");
