@@ -317,6 +317,12 @@ moduleNameMapper, and Metro resolves it through `app.config.ts`'s
   (the `pnpm run deploy` script) are direct devDependencies, and
   `pnpm-workspace.yaml` approves their `esbuild`/`workerd` postinstall builds
   (pnpm 11 blocks all dependency build scripts unless opted in).
+  `packageManager` pins pnpm to 11.2.2 for Cloudflare Pages: the CF `node-22`
+  image ships pnpm 9, which HARD-FAILS on a `pnpm-workspace.yaml` without a
+  `packages` field ("packages field missing or empty") — the pin (corepack)
+  makes CI use the same pnpm as local. Don't remove the pin, and don't move
+  the build approvals into `package.json`'s `pnpm` field (pnpm 11 ignores it
+  there; only `pnpm-workspace.yaml` works).
 - `public/` is also the web deploy source (`public/.nojekyll` is a now-useless leftover from the abandoned GitHub Pages era —
   GitHub Pages is no longer used; web is served by Cloudflare Pages, and `wrangler pages deploy dist` copies from dist).
   Don't treat `public/` as deletable.

@@ -71,5 +71,6 @@
     "typescript-eslint": "^7.5.0",
     "wrangler": "^4.171.0"
   },
+  "packageManager": "pnpm@11.2.2",
   "private": true
 }
