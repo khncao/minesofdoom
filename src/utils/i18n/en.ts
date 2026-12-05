@@ -790,6 +790,9 @@ export const en = {
   // --- Footer misc -------------------------------------------------------------------
   "inquiries.subject": "Mines of Idle Doomath — feedback from a player",
   "a11y.inquiries": "Inquiries — opens your email app to contact the developer",
+  "about.playStore": "📲 Play Store",
+  "a11y.playStore":
+    "Play Store — opens the Android store listing for this game",
   "share.achievement": "I earned '{name}' in Mines of Idle Doomath!",
   "a11y.shareAchievement": "Share achievement {name}",
   "a11y.mute": "Mute sound",

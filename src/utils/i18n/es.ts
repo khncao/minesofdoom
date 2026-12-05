@@ -810,6 +810,9 @@ export const es: Record<TranslationKey, string> = {
   "inquiries.subject": "Mines of Doom — comentarios de un jugador",
   "a11y.inquiries":
     "Consultas — abre tu app de correo para contactar al desarrollador",
+  "about.playStore": "📲 Play Store",
+  "a11y.playStore":
+    "Play Store — abre la ficha de la app en la tienda de Android",
   "share.achievement": "¡Obtuve «{name}» en Mines of Idle Doomath!",
   "a11y.shareAchievement": "Compartir logro {name}",
   "a11y.mute": "Silenciar sonido",

@@ -7,6 +7,7 @@ import { AnalyticsState, summarizeAnalytics } from "../analytics";
 import { formatCrashContext } from "../crashContext";
 import { useCrashLog } from "../hooks/useCrashLog";
 import InquiriesButton from "./InquiriesButton";
+import PlayStoreButton from "./PlayStoreButton";
 import LegalSection from "./LegalSection";
 import { styles } from "../styles";
 
@@ -32,8 +33,10 @@ const AboutTab = memo(function AboutTab({
           in-app links. */}
       <LegalSection />
       {/* Mailing link (todo): a rarely-used action, kept one tap away
-          of the menu but out of the gameplay settings. */}
+          of the menu but out of the gameplay settings. The Play Store
+          link renders web-only (it nulls itself out on native). */}
       <View style={styles.flexCenteredRow}>
+        <PlayStoreButton />
         <InquiriesButton />
       </View>
       <AnalyticsSection analytics={analytics} onClear={onClearAnalytics} />
